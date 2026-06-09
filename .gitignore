@@ -1,0 +1,14 @@
+## .NET
+bin/
+obj/
+*.user
+.vs/
+
+## SQLite (base de datos local de runtime)
+*.db
+*.db-shm
+*.db-wal
+
+## Logs
+logs/
+*.log

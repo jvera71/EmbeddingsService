@@ -1,0 +1,63 @@
+@host = http://localhost:5265
+# Si Auth:Enabled = true, define la clave y descomenta la cabecera X-Api-Key en cada /v1.
+@apiKey = una-clave-secreta
+
+### Liveness (público)
+GET {{host}}/health
+
+### Readiness (verifica Ollama)
+GET {{host}}/health/ready
+
+### Generación inmediata (síncrona)
+POST {{host}}/v1/embeddings
+Content-Type: application/json
+
+{
+  "input": "El gato se sienta sobre la alfombra",
+  "model": "nomic-embed-text"
+}
+
+### Encolar generación diferida (un texto, con idempotencia)
+POST {{host}}/v1/embeddings/jobs
+Content-Type: application/json
+Idempotency-Key: idem-001
+# X-Api-Key: {{apiKey}}
+
+{
+  "input": "Texto para vectorizar en segundo plano",
+  "callbackUrl": "https://example.com/webhook",
+  "metadata": { "ref": "doc-123" }
+}
+
+### Encolar generación diferida (lote)
+POST {{host}}/v1/embeddings/jobs
+Content-Type: application/json
+
+{
+  "inputs": ["primer texto", "segundo texto", "tercer texto"]
+}
+
+### Consultar estado de un job
+GET {{host}}/v1/embeddings/jobs/REEMPLAZAR_JOB_ID
+
+### Consultar estado por lote
+GET {{host}}/v1/embeddings/jobs?ids=ID_1,ID_2,ID_3
+
+### Registrar/actualizar webhook de un job
+PUT {{host}}/v1/embeddings/jobs/REEMPLAZAR_JOB_ID/webhook
+Content-Type: application/json
+
+{
+  "callbackUrl": "https://example.com/webhook"
+}
+
+### Enviar webhook de prueba
+POST {{host}}/v1/webhooks/test
+Content-Type: application/json
+
+{
+  "callbackUrl": "https://example.com/webhook"
+}
+
+### Métricas (Prometheus, público)
+GET {{host}}/metrics

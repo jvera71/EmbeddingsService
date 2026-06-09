@@ -1,0 +1,8 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/EmbeddingsService/EmbeddingsService.csproj" />
+  </Folder>
+  <Folder Name="/tests/">
+    <Project Path="tests/EmbeddingsService.Tests/EmbeddingsService.Tests.csproj" />
+  </Folder>
+</Solution>

@@ -1,0 +1,49 @@
+services:
+  ollama:
+    image: ollama/ollama:latest
+    volumes:
+      - ollama-models:/root/.ollama
+    healthcheck:
+      test: ["CMD", "ollama", "list"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 20s
+    restart: unless-stopped
+
+  # Descarga el modelo de embeddings una sola vez y termina.
+  ollama-pull:
+    image: ollama/ollama:latest
+    depends_on:
+      ollama:
+        condition: service_healthy
+    environment:
+      - OLLAMA_HOST=http://ollama:11434
+    entrypoint: ["/bin/sh", "-c", "ollama pull nomic-embed-text"]
+    restart: "no"
+
+  embeddings:
+    build: .
+    depends_on:
+      ollama:
+        condition: service_healthy
+      ollama-pull:
+        condition: service_completed_successfully
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - Ollama__BaseUrl=http://ollama:11434
+      - Ollama__Model=nomic-embed-text
+      - ConnectionStrings__Database=Data Source=/app/data/embeddings.db
+      # Seguridad en producción (descomentar y definir secretos por entorno):
+      # - Auth__Enabled=true
+      # - Auth__ApiKeys__0=${EMBEDDINGS_API_KEY}
+      # - Webhooks__SigningSecret=${WEBHOOKS_SIGNING_SECRET}
+    ports:
+      - "8080:8080"
+    volumes:
+      - embeddings-data:/app/data
+    restart: unless-stopped
+
+volumes:
+  ollama-models:
+  embeddings-data:
